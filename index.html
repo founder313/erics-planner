@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-id="th-modified">Eric's Daily Planner</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#0F172A;min-height:100vh}
+.topbar{background:#0F172A;border-bottom:1px solid #1E293B;display:flex;align-items:center;padding:0 12px;position:sticky;top:0;z-index:50;gap:6px;flex-wrap:wrap;min-height:48px}
+.monavs{display:flex;align-items:center;gap:3px;padding:6px 0;flex-shrink:0}
+.mn{background:transparent;border:1px solid #334155;color:#94A3B8;border-radius:6px;padding:4px 9px;font-size:11px;cursor:pointer;white-space:nowrap;transition:all .15s}
+.mn:hover{background:#1E293B;color:#fff}.mn.cur{background:#0F6E56;border-color:#0F6E56;color:#fff}
+.mnarr{background:transparent;border:1px solid #334155;color:#94A3B8;border-radius:6px;padding:4px 8px;font-size:14px;cursor:pointer}
+.mnarr:hover{background:#1E293B;color:#fff}
+.dtabs{display:flex;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.dtabs::-webkit-scrollbar{display:none}
+.dtab{padding:8px 11px;color:#64748B;font-size:11px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;background:transparent;border-top:none;border-left:none;border-right:none;flex-shrink:0;transition:color .15s}
+.dtab:hover{color:#CBD5E1}.dtab.act{color:#fff;border-bottom-color:#0F6E56}
+.dtab.tod{color:#34D399}.dtab.tod.act{border-bottom-color:#34D399}
+.dtab.hasm::after{content:"•";color:#60A5FA;margin-left:2px;font-size:9px;vertical-align:2px}
+.navacts{display:flex;gap:4px;padding:6px 0 6px 8px;border-left:1px solid #1E293B;flex-shrink:0;align-items:center}
+.navbtn{background:transparent;border:1px solid #334155;color:#94A3B8;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap;transition:all .15s}
+.navbtn:hover{background:#1E293B;color:#fff}
+.navbtn.ai{background:#0F6E56;border-color:#0F6E56;color:#fff}.navbtn.ai:hover{background:#085041}
+.synclabel{font-size:10px;color:#475569;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.sdot{width:6px;height:6px;border-radius:50%;background:#34D399;flex-shrink:0;animation:pulse 2s infinite}
+.sdot.old{background:#F59E0B;animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.page{display:none;padding:14px;max-width:840px;margin:0 auto}.page.vis{display:block}
+.banner{border-radius:10px;padding:13px 16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#1E293B}
+.banner.tod{background:#0F6E56}
+.banner h1{font-size:17px;font-weight:600;color:#fff}
+.banner .bsub{font-size:11px;color:#94A3B8;margin-top:2px}.banner.tod .bsub{color:#A7F3D0}
+.pw{text-align:right}.pl{font-size:10px;color:#94A3B8;margin-bottom:3px}.banner.tod .pl,.banner.tod .pc{color:#A7F3D0}
+.pt{width:120px;height:6px;background:rgba(255,255,255,.15);border-radius:100px;overflow:hidden}
+.pf{height:6px;background:#34D399;border-radius:100px;transition:width .3s}
+.pc{font-size:10px;color:#94A3B8;margin-top:2px;text-align:right}
+.tmrbar{background:#1E293B;border-radius:8px;padding:10px 13px;margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
+.tlbl{flex:1;font-size:12px;color:#475569;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tlbl.on{color:#fff;font-style:normal;font-weight:500}
+.tclk{font-size:22px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
+.tclk.urg{color:#F87171}
+.ttr{width:120px;height:4px;background:rgba(255,255,255,.12);border-radius:100px;overflow:hidden}
+.tfi{height:4px;background:#0F6E56;border-radius:100px;transition:width .8s linear}.tfi.urg{background:#EF4444}
+.tbtns{display:flex;gap:4px}
+.tb{padding:4px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:11px;cursor:pointer;transition:background .15s}
+.tb:hover{background:rgba(255,255,255,.15)}.tb.dn{background:#0F6E56;border-color:#0F6E56}
+.sec{margin-bottom:10px}
+.sh{padding:7px 12px;border-radius:7px 7px 0 0;display:flex;align-items:center;gap:6px}
+.sh .si{font-size:12px}.sh .st{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sh .ss{font-size:10px;margin-left:auto;opacity:.7}
+.mh{background:#FEF2F2}.mh .st,.mh .ss{color:#991B1B}
+.ih{background:#FFFBEB}.ih .st,.ih .ss{color:#92400E}
+.bh{background:#F0FDF4}.bh .st,.bh .ss{color:#166534}
+.calh{background:#EFF6FF}.calh .st,.calh .ss{color:#1E40AF}
+.tlist{border:1px solid #E2E8F0;border-top:none;border-radius:0 0 7px 7px;overflow:hidden;background:#fff}
+.trow{display:flex;align-items:stretch;border-bottom:1px solid #F1F5F9;min-height:48px;transition:background .1s}
+.trow:last-child{border-bottom:none}.trow:hover{background:#F8FAFC}
+.trow.ar{background:#F0FDF9;border-left:3px solid #0F6E56}
+.trow.dr{opacity:.5}.trow.dr .tn{text-decoration:line-through;color:#94A3B8}
+.trow.sr{opacity:.4}
+.sc{width:142px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-right:1px solid #F1F5F9;padding:0 6px}
+.sdd{width:130px;padding:5px 7px;border-radius:6px;border:1px solid #E2E8F0;font-size:11px;font-weight:500;cursor:pointer;appearance:none;-webkit-appearance:none;text-align:center;outline:none;background:#F8FAFC;transition:border-color .15s}
+.sdd:focus{border-color:#0F6E56}
+.sdd.ns{background:#F1F5F9;color:#475569;border-color:#CBD5E1}
+.sdd.ip{background:#DBEAFE;color:#1E40AF;border-color:#93C5FD}
+.sdd.dn{background:#DCFCE7;color:#166534;border-color:#86EFAC}
+.sdd.sk{background:#F3F4F6;color:#9CA3AF;border-color:#D1D5DB}
+.tmd{flex:1;padding:8px 10px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.tn{font-size:12px;font-weight:500;color:#0F172A;line-height:1.3}
+.tme{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.cp{font-size:10px;padding:1px 6px;border-radius:100px;font-weight:500}
+.crt{background:#DBEAFE;color:#1E40AF}.csa{background:#CCFBF1;color:#0F6E56}
+.cad{background:#F1F5F9;color:#475569}.cpe{background:#FEF9C3;color:#854D0E}
+.sp{font-size:10px;padding:1px 6px;border-radius:100px;font-weight:500}
+.pns{background:#F1F5F9;color:#64748B}.pip{background:#DBEAFE;color:#1E40AF}
+.pdn{background:#DCFCE7;color:#166534}.psk{background:#F1F5F9;color:#9CA3AF}
+.tri{padding:7px 10px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;flex-shrink:0;min-width:78px}
+.al{font-size:10px;color:#94A3B8}
+.stb{padding:3px 9px;border-radius:6px;border:1px solid #E2E8F0;background:transparent;color:#64748B;font-size:10px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .15s}
+.stb:hover{background:#0F6E56;color:#fff;border-color:#0F6E56}
+.rb{font-size:10px;color:#0F6E56;font-weight:600}
+.mr{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#EFF6FF;border-bottom:1px solid #DBEAFE}
+.mr:last-child{border-bottom:none}
+.mt{font-size:11px;color:#1E40AF;font-weight:600;min-width:95px;white-space:nowrap}
+.mn2{font-size:12px;color:#1E40AF;font-weight:500;flex:1}
+.mw{font-size:10px;color:#3B82F6;white-space:nowrap}
+.aip{position:fixed;bottom:0;right:0;width:340px;height:440px;background:#fff;border-radius:12px 12px 0 0;border:1px solid #E2E8F0;border-bottom:none;display:flex;flex-direction:column;z-index:200;transform:translateY(100%);transition:transform .25s ease}
+.aip.open{transform:translateY(0)}
+.aih{background:#0F172A;padding:11px 14px;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.aitit{font-size:12px;font-weight:600;color:#fff}
+.aicls{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:#fff;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer}
+.aims{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px}
+.aim{max-width:88%;padding:8px 11px;border-radius:9px;font-size:12px;line-height:1.5}
+.aim.u{background:#0F6E56;color:#fff;align-self:flex-end;border-radius:9px 9px 2px 9px}
+.aim.b{background:#F1F5F9;color:#0F172A;align-self:flex-start;border-radius:9px 9px 9px 2px}
+.aim.b.th{color:#94A3B8;font-style:italic;background:#F8FAFC}
+.aiinw{padding:8px 10px;border-top:1px solid #F1F5F9;display:flex;gap:5px;flex-shrink:0}
+.aiinp{flex:1;padding:7px 10px;border:1px solid #E2E8F0;border-radius:7px;font-size:12px;outline:none;font-family:inherit}
+.aiinp:focus{border-color:#0F6E56}
+.aisend{padding:7px 12px;background:#0F6E56;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;flex-shrink:0}
+.aisend:hover{background:#085041}.aisend:disabled{background:#94A3B8;cursor:not-allowed}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(80px);background:#0F172A;color:#fff;padding:9px 18px;border-radius:9px;font-size:12px;font-weight:500;border:1px solid #334155;transition:transform .3s ease;z-index:999;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.expback{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:600;display:flex;align-items:center;justify-content:center}
+.expback.hid{display:none}
+.expcard{background:#fff;border-radius:12px;padding:20px;width:295px}
+.expcard h3{font-size:14px;font-weight:600;color:#0F172A;margin-bottom:3px;line-height:1.4}
+.expcard p{font-size:11px;color:#64748B;margin-bottom:12px;line-height:1.5}
+.popts{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.popt{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;border:1.5px solid #E2E8F0;background:#fff;transition:all .1s;width:100%;text-align:left}
+.popt:hover,.popt.sel{border-color:#0F6E56;background:#F0FDF9}
+.popt .oe{font-size:16px;width:22px;text-align:center}
+.popt .ol{font-size:12px;font-weight:500;color:#0F172A}
+.popt .os{font-size:10px;color:#64748B}
+.pclose{width:100%;padding:8px;border-radius:7px;border:1px solid #E2E8F0;background:#F8FAFC;color:#64748B;font-size:12px;cursor:pointer}
+</style>
+<meta property="og:title" content="Eric's Daily Planner" data-id="th-modified" ><meta name="description" content="eric-planner-deploy" data-id="th-modified" ><meta property="og:description" content="eric-planner-deploy" data-id="th-modified" ><meta property="og:image" content="https://tiiny.host/assets/logo-purple-bg.png" data-id="th-modified" ><meta property="og:image:width" content="1501" data-id="th-modified" ><meta property="og:image:height" content="1501" data-id="th-modified" ><meta property="og:image:type" content="image/png" data-id="th-modified" ><meta property="og:url" content="https://eric-planner-deploy.tiiny.site/" data-id="th-modified" ><meta property="og:type" content="website" data-id="th-modified" ><script defer data-domain="eric-planner-deploy.tiiny.site" src="https://analytics.tiiny.site/js/plausible.js"></script><script type="text/javascript" src="https://tiiny.host/ad-script.js"></script></head>
+<body>
+
+<div class="topbar">
+  <div class="monavs">
+    <button class="mnarr" onclick="shiftMonth(-1)">&#8249;</button>
+    <div id="mbtns" style="display:flex;gap:3px"></div>
+    <button class="mnarr" onclick="shiftMonth(1)">&#8250;</button>
+  </div>
+  <div class="dtabs" id="dtabs"></div>
+  <div class="navacts">
+    <div class="synclabel"><div class="sdot" id="sdot"></div><span id="slbl">Syncing...</span></div>
+    <button class="navbtn" onclick="forceRefresh()" title="Refresh" style="padding:5px 8px;font-size:14px">&#8635;</button>
+    <button class="navbtn ai" onclick="toggleAI()">&#10022; AI</button>
+    <button class="navbtn" onclick="doShare()">&#8599; Share</button>
+  </div>
+</div>
+
+<div id="pages"></div>
+
+<div class="aip" id="aip">
+  <div class="aih">
+    <div style="display:flex;align-items:center;gap:7px">
+      <div style="width:7px;height:7px;background:#34D399;border-radius:50%;animation:pulse 2s infinite"></div>
+      <span class="aitit">AI Planner Assistant</span>
+    </div>
+    <button class="aicls" onclick="toggleAI()">&#10005;</button>
+  </div>
+  <div class="aims" id="aims">
+    <div class="aim b">Hey Eric! Tell me what to change and I'll update the planner and sync it for everyone instantly.</div>
+    <div class="aim b">Try: "Add meeting with John Mon 3pm" &bull; "Change cold emails to 45 min" &bull; "Add task: prep deck, important, 30 min"</div>
+  </div>
+  <div class="aiinw">
+    <input class="aiinp" id="aiinp" placeholder="What needs to change?" onkeydown="if(event.key==='Enter'){event.preventDefault();sendAI()}">
+    <button class="aisend" id="aisnd" onclick="sendAI()">Send</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="expback hid" id="expback">
+  <div class="expcard">
+    <h3 id="expt">Time's up!</h3>
+    <p id="exps">How did it go?</p>
+    <div class="popts" id="expopts"></div>
+    <button class="pclose" onclick="closeExp()">Save &amp; close</button>
+  </div>
+</div>
+
+<script>
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MSHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DFULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DSHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const CMAP={'ReferToday':'crt','Sports Accel':'csa','Admin':'cad','Personal':'cpe'};
+const SMAP={ns:'pns',ip:'pip',dn:'pdn',sk:'psk'};
+const SLBL={ns:'Not started',ip:'In progress',dn:'Done',sk:'Skipped'};
+const DDC={ns:'ns',ip:'ip',dn:'dn',sk:'sk'};
+const SOPTS=[{v:'ns',e:'&#9744;',l:'Not started',s:"Haven't started"},{v:'ip',e:'&#128309;',l:'In progress',s:'Currently working'},{v:'dn',e:'&#9989;',l:'Done',s:'Completed'},{v:'sk',e:'&#9208;',l:'Skipped',s:'Not today'}];
+
+const DEFAULT_TASKS=[
+  {id:1,name:'Send cold emails to realtors (NY/NJ) — min 20',cat:'ReferToday',tier:'must',mins:30},
+  {id:2,name:'Follow up in GHL pipeline — reply to all leads',cat:'ReferToday',tier:'must',mins:20},
+  {id:3,name:'Reach out to 3 service businesses (roof/plumb/HVAC)',cat:'ReferToday',tier:'must',mins:20},
+  {id:4,name:'Check & respond to ALL client DMs and messages',cat:'Sports Accel',tier:'must',mins:15},
+  {id:5,name:'Check & respond to all emails',cat:'Admin',tier:'must',mins:15},
+  {id:6,name:'Log meals & macros',cat:'Personal',tier:'must',mins:10},
+  {id:7,name:'Log all calls & replies in CRM (GHL)',cat:'ReferToday',tier:'important',mins:15},
+  {id:8,name:'LinkedIn post or engagement (ReferToday)',cat:'ReferToday',tier:'important',mins:20},
+  {id:9,name:'Content work for active client',cat:'Sports Accel',tier:'important',mins:45},
+  {id:10,name:'Review Stripe / check payments',cat:'Admin',tier:'important',mins:10},
+  {id:11,name:'Workout',cat:'Personal',tier:'important',mins:60},
+  {id:12,name:'Outreach to new sports prospect',cat:'Sports Accel',tier:'bonus',mins:20},
+];
+
+const DEFAULT_CAL={
+  '2026-06-01':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'9:30AM',e:'10:00AM',n:'Sports Accel <> Scott Pruette',w:'Scott Pruette'},{s:'10:00AM',e:'10:30AM',n:'Elite Recruits Weekly Check-Up',w:'Omar Almodovar'},{s:'11:00AM',e:'12:00PM',n:'Rising Tide - Weekly Check-Up',w:'Reid Sinnett'},{s:'2:00PM',e:'2:30PM',n:'Jantzen Witte Weekly Check-Up',w:'Jantzen Witte'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-02':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-03':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'1:00PM',e:'2:00PM',n:'Refertoday Advisory Meeting',w:'Nadav + Newman'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-04':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'9:30AM',e:'10:30AM',n:'Accel Meeting',w:'Scott Pruette'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-05':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'9:30AM',e:'10:00AM',n:'Sports Accel Team Meeting',w:'Scott Pruette'},{s:'10:00AM',e:'10:30AM',n:'Nicolas Muzalier <> Eric',w:'Nicolas (KW)'},{s:'12:30PM',e:'1:30PM',n:'Refertoday Advisor Meeting',w:'Nick + Nadav + Newman'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-08':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'9:30AM',e:'10:00AM',n:'Sports Accel <> Scott Pruette',w:'Scott Pruette'},{s:'10:30AM',e:'11:30AM',n:'Jennifer Marcus <> Refertoday',w:'Nick + Jennifer'},{s:'10:30AM',e:'11:00AM',n:'Elite Recruits Weekly Check-Up',w:'Omar Almodovar'},{s:'11:00AM',e:'12:00PM',n:'Rising Tide Weekly Check-Up',w:'Reid Sinnett'},{s:'2:00PM',e:'2:30PM',n:'Jantzen Witte Weekly Check-Up',w:'Jantzen Witte'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-09':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'9:00AM',e:'9:30AM',n:'Eric <> Walter Nolan',w:'Walter Nolan (Rand)'},{s:'10:00AM',e:'10:30AM',n:'Eric <> Oleg Polonsky',w:'Oleg Polonsky'},{s:'3:00PM',e:'3:30PM',n:'Michele Kayser <> Eric',w:'Michele (KW)'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-10':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-11':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-12':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'10:00AM',e:'11:00AM',n:'Sports Accel Team Meeting',w:'Scott Pruette'},{s:'12:30PM',e:'1:30PM',n:'Refertoday Advisor Meeting',w:'Nick + Nadav + Newman'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-13':[{s:'5:58PM',e:'9:03PM',n:'Flight to Newark (B6 106)',w:'FLL to EWR'}],
+  '2026-06-15':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'9:30AM',e:'10:00AM',n:'Sports Accel <> Scott Pruette',w:'Scott Pruette'},{s:'10:30AM',e:'11:00AM',n:'Elite Recruits Weekly Check-Up',w:'Omar Almodovar'},{s:'11:00AM',e:'12:00PM',n:'Rising Tide Weekly Check-Up',w:'Reid Sinnett'},{s:'12:00PM',e:'1:00PM',n:'Jennifer Marcus <> Refertoday',w:'Nick + Jennifer'},{s:'2:00PM',e:'2:30PM',n:'Jantzen Witte Weekly Check-Up',w:'Jantzen Witte'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-16':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-17':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-18':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-19':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'10:00AM',e:'11:00AM',n:'Sports Accel Team Meeting',w:'Scott Pruette'},{s:'12:30PM',e:'1:30PM',n:'Refertoday Advisor Meeting',w:'Nick + Nadav + Newman'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-22':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'9:30AM',e:'10:00AM',n:'Sports Accel <> Scott Pruette',w:'Scott Pruette'},{s:'10:30AM',e:'11:00AM',n:'Elite Recruits Weekly Check-Up',w:'Omar Almodovar'},{s:'11:00AM',e:'12:00PM',n:'Rising Tide Weekly Check-Up',w:'Reid Sinnett'},{s:'12:00PM',e:'1:00PM',n:'Jennifer Marcus <> Refertoday',w:'Nick + Jennifer'},{s:'2:00PM',e:'2:30PM',n:'Jantzen Witte Weekly Check-Up',w:'Jantzen Witte'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-23':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-24':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-25':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+  '2026-06-26':[{s:'8:15AM',e:'9:00AM',n:'Referred Standup',w:'Nick + Hadi'},{s:'10:00AM',e:'11:00AM',n:'Sports Accel Team Meeting',w:'Scott Pruette'},{s:'12:30PM',e:'1:30PM',n:'Refertoday Advisor Meeting',w:'Nick + Nadav + Newman'},{s:'4:30PM',e:'5:30PM',n:'Referred - Manager Meeting',w:'Nick Dunn'}],
+};
+
+const KV_URL = '';
+
+let TASKS=JSON.parse(JSON.stringify(DEFAULT_TASKS));
+let CAL=JSON.parse(JSON.stringify(DEFAULT_CAL));
+let STATUS={};
+let lastSaved=null,lastLoaded=null;
+
+function lsSave(){try{localStorage.setItem('ep-tasks',JSON.stringify(TASKS));localStorage.setItem('ep-cal',JSON.stringify(CAL));localStorage.setItem('ep-status',JSON.stringify(STATUS));localStorage.setItem('ep-ts',String(Date.now()));lastSaved=Date.now();updateSync();}catch(e){}}
+function lsLoad(){try{const ts=parseInt(localStorage.getItem('ep-ts')||'0');if(!ts)return false;if(lastLoaded&&ts<=lastLoaded)return false;const t=localStorage.getItem('ep-tasks');const c=localStorage.getItem('ep-cal');const s=localStorage.getItem('ep-status');if(t)TASKS=JSON.parse(t);if(c)CAL=JSON.parse(c);if(s)STATUS=JSON.parse(s);lastLoaded=ts;return true;}catch(e){return false;}}
+
+function updateSync(){const dot=document.getElementById('sdot');const lbl=document.getElementById('slbl');if(!lastSaved){lbl.textContent='Not saved';dot.className='sdot old';return;}const s=Math.round((Date.now()-lastSaved)/1000);if(s<10){lbl.textContent='Saved';dot.className='sdot';}else if(s<60){lbl.textContent=s+'s ago';dot.className='sdot';}else{lbl.textContent=Math.round(s/60)+'m ago';dot.className='sdot old';}}
+
+setInterval(()=>{const changed=lsLoad();if(changed)rebuildCurrent();updateSync();},10000);
+
+function forceRefresh(){showToast('Refreshing...');const changed=lsLoad();rebuildCurrent();updateSync();showToast(changed?'Updated!':'Up to date');}
+
+const nowD=new Date(),TODAY=nowD.toISOString().slice(0,10);
+let aY=nowD.getFullYear(),aM=nowD.getMonth(),aDS=TODAY;
+
+function ds(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+function dim(y,m){return new Date(y,m+1,0).getDate();}
+function evts(d){return CAL[d]||[];}
+function getS(d,tid){return STATUS[d+':'+tid]||'ns';}
+function setS(d,tid,v){STATUS[d+':'+tid]=v;lsSave();}
+
+function buildMBtns(){const c=document.getElementById('mbtns');const btns=[];for(let i=-1;i<=2;i++){let m=aM+i,y=aY;if(m<0){m+=12;y--;}if(m>11){m-=12;y++;}btns.push({y,m});}c.innerHTML=btns.map(({y,m})=>`<button class="mn${m===aM&&y===aY?' cur':''}" onclick="goMonth(${y},${m})">${MSHORT[m]} ${y}</button>`).join('');}
+
+function buildDTabs(){const c=document.getElementById('dtabs');const days=dim(aY,aM);let h='';for(let d=1;d<=days;d++){const dstr=ds(aY,aM,d);const dow=new Date(aY,aM,d).getDay();const isT=dstr===TODAY,isA=dstr===aDS,hasM=evts(dstr).length>0;h+=`<button class="dtab${isT?' tod':''}${isA?' act':''}${hasM?' hasm':''}" onclick="goDay('${dstr}')">${DSHORT[dow]} ${d}</button>`;}c.innerHTML=h;setTimeout(()=>{const a=c.querySelector('.act');if(a)a.scrollIntoView({inline:'center',behavior:'smooth'});},60);}
+
+function buildPage(dstr){let pg=document.getElementById('pg-'+dstr);if(!pg){pg=document.createElement('div');pg.className='page';pg.id='pg-'+dstr;document.getElementById('pages').appendChild(pg);}
+const d=new Date(dstr+'T12:00:00'),isT=dstr===TODAY,meetings=evts(dstr);
+const total=TASKS.length,done=TASKS.filter(t=>getS(dstr,t.id)==='dn').length,pct=Math.round(done/total*100);
+const tOn=tmr.on&&tmr.ds===dstr,tTask=tOn?TASKS.find(t=>t.id===tmr.tid):null;
+const tiers=[{k:'must',hc:'mh',ic:'!',lb:'Must do today',sb:TASKS.filter(t=>t.tier==='must').length+" — can't skip"},{k:'important',hc:'ih',ic:'*',lb:'Important',sb:TASKS.filter(t=>t.tier==='important').length+' tasks'},{k:'bonus',hc:'bh',ic:'+',lb:'Bonus',sb:'extra credit'}];
+pg.innerHTML=`<div class="banner${isT?' tod':''}">
+  <div><h1>${isT?'Today: ':''}${DFULL[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</h1>
+  <div class="bsub">${meetings.length} meeting${meetings.length!==1?'s':''} &bull; ${total} tasks</div></div>
+  <div class="pw"><div class="pl">${done}/${total} done</div><div class="pt"><div class="pf" id="pf-${dstr}" style="width:${pct}%"></div></div><div class="pc" id="pc-${dstr}">${pct}%</div></div>
+</div>
+<div class="tmrbar" id="tmr-${dstr}">${tOn?`<span class="tlbl on">${tTask.name}</span><div><div class="tclk${tmr.left<=60?' urg':''}" id="tc-${dstr}">${fmtT(tmr.left)}</div><div class="ttr"><div class="tfi${tmr.left<=60?' urg':''}" id="tf-${dstr}" style="width:${Math.max(0,Math.round(tmr.left/tmr.total*100))}%"></div></div></div><div class="tbtns"><button class="tb" id="tp-${dstr}" onclick="tPause('${dstr}')">Pause</button><button class="tb dn" onclick="tDone('${dstr}')">Done</button></div>`:`<span class="tlbl">No task running — hit Start on any task below</span>`}</div>
+<div class="sec"><div class="sh calh"><span class="si">Cal</span><span class="st">Meetings</span><span class="ss">${meetings.length} scheduled</span></div>
+<div class="tlist">${meetings.length?meetings.map(m=>`<div class="mr"><span class="mt">${m.s} – ${m.e}</span><span class="mn2">${m.n}</span><span class="mw">${m.w}</span></div>`).join(''):`<div class="mr"><span class="mn2" style="color:#60A5FA;font-style:italic">No meetings — full focus day</span></div>`}</div></div>
+${tiers.map(tier=>`<div class="sec"><div class="sh ${tier.hc}"><span class="si">${tier.ic}</span><span class="st">${tier.lb}</span><span class="ss">${tier.sb}</span></div><div class="tlist">${TASKS.filter(t=>t.tier===tier.k).map(t=>trowH(dstr,t)).join('')}</div></div>`).join('')}`;}
+
+function trowH(dstr,t){const s=getS(dstr,t.id);const isA=tmr.on&&tmr.ds===dstr&&tmr.tid===t.id;return `<div class="trow${isA?' ar':''}${s==='dn'?' dr':''}${s==='sk'?' sr':''}" id="tr-${dstr}-${t.id}"><div class="sc"><select class="sdd ${DDC[s]}" onchange="setStat('${dstr}',${t.id},this.value,this)"><option value="ns"${s==='ns'?' selected':''}>Not started</option><option value="ip"${s==='ip'?' selected':''}>In progress</option><option value="dn"${s==='dn'?' selected':''}>Done</option><option value="sk"${s==='sk'?' selected':''}>Skipped</option></select></div><div class="tmd"><div class="tn">${t.name}</div><div class="tme"><span class="cp ${CMAP[t.cat]||'cad'}">${t.cat}</span><span class="sp ${SMAP[s]}" id="sp-${dstr}-${t.id}">${SLBL[s]}</span></div></div><div class="tri">${isA?`<span class="rb">Running</span>`:s==='dn'||s==='sk'?'':`<button class="stb" onclick="tStart('${dstr}',${t.id})">Start</button>`}<span class="al">${t.mins} min</span></div></div>`;}
+
+function refreshDay(dstr){const pg=document.getElementById('pg-'+dstr);if(!pg||!pg.classList.contains('vis'))return;const total=TASKS.length,done=TASKS.filter(t=>getS(dstr,t.id)==='dn').length,pct=Math.round(done/total*100);const pf=document.getElementById('pf-'+dstr);if(pf)pf.style.width=pct+'%';const pc=document.getElementById('pc-'+dstr);if(pc)pc.textContent=pct+'%';TASKS.forEach(t=>{const tr=document.getElementById('tr-'+dstr+'-'+t.id);if(!tr)return;const s=getS(dstr,t.id);const isA=tmr.on&&tmr.ds===dstr&&tmr.tid===t.id;tr.className='trow'+(isA?' ar':'')+(s==='dn'?' dr':'')+(s==='sk'?' sr':'');const dd=tr.querySelector('.sdd');if(dd){dd.value=s;dd.className='sdd '+DDC[s];}const sp=document.getElementById('sp-'+dstr+'-'+t.id);if(sp){sp.className='sp '+SMAP[s];sp.textContent=SLBL[s];}const ri=tr.querySelector('.tri');if(ri)ri.innerHTML=(isA?`<span class="rb">Running</span>`:s==='dn'||s==='sk'?'':`<button class="stb" onclick="tStart('${dstr}',${t.id})">Start</button>`)+`<span class="al">${t.mins} min</span>`;});updTmr(dstr);}
+
+function rebuildCurrent(){buildDTabs();const pg=document.getElementById('pg-'+aDS);if(pg)pg.remove();buildPage(aDS);document.getElementById('pg-'+aDS).classList.add('vis');}
+
+function updTmr(dstr){const w=document.getElementById('tmr-'+dstr);if(!w)return;if(tmr.on&&tmr.ds===dstr){const t=TASKS.find(x=>x.id===tmr.tid);const urg=tmr.left<=60;w.innerHTML=`<span class="tlbl on">${t.name}</span><div><div class="tclk${urg?' urg':''}" id="tc-${dstr}">${fmtT(tmr.left)}</div><div class="ttr"><div class="tfi${urg?' urg':''}" id="tf-${dstr}" style="width:${Math.max(0,Math.round(tmr.left/tmr.total*100))}%"></div></div></div><div class="tbtns"><button class="tb" id="tp-${dstr}" onclick="tPause('${dstr}')">${tmr.paused?'Resume':'Pause'}</button><button class="tb dn" onclick="tDone('${dstr}')">Done</button></div>`;}else{w.innerHTML=`<span class="tlbl">No task running — hit Start on any task below</span>`;}}
+
+function goDay(dstr){aDS=dstr;const d=new Date(dstr+'T12:00:00');if(d.getMonth()!==aM||d.getFullYear()!==aY){aM=d.getMonth();aY=d.getFullYear();buildMBtns();buildDTabs();}else{document.querySelectorAll('.dtab').forEach((b,i)=>{b.classList.toggle('act',ds(aY,aM,i+1)===dstr);});}document.querySelectorAll('.page').forEach(p=>p.classList.remove('vis'));const pg=document.getElementById('pg-'+dstr);if(pg)pg.remove();buildPage(dstr);document.getElementById('pg-'+dstr).classList.add('vis');}
+function goMonth(y,m){aY=y;aM=m;aDS=ds(y,m,1);buildMBtns();buildDTabs();goDay(aDS);}
+function shiftMonth(dir){let m=aM+dir,y=aY;if(m<0){m=11;y--;}if(m>11){m=0;y++;}goMonth(y,m);}
+
+function setStat(dstr,tid,val,el){setS(dstr,tid,val);if(el)el.className='sdd '+DDC[val];if(val==='dn'&&tmr.on&&tmr.ds===dstr&&tmr.tid===tid)stopTmr();refreshDay(dstr);}
+
+let tmr={on:false,ds:null,tid:null,left:0,total:0,paused:false,iv:null};
+let expState=null;
+function fmtT(s){const n=s<0,a=Math.abs(s),m=Math.floor(a/60),sc=a%60;return(n?'-':'')+(m<10?'0':'')+m+':'+(sc<10?'0':'')+sc;}
+function tStart(dstr,tid){if(tmr.iv)clearInterval(tmr.iv);const t=TASKS.find(x=>x.id===tid);tmr={on:true,ds:dstr,tid,left:t.mins*60,total:t.mins*60,paused:false,iv:null};setS(dstr,tid,'ip');tmr.iv=setInterval(tick,1000);refreshDay(dstr);}
+function tick(){if(tmr.paused)return;tmr.left--;const dstr=tmr.ds;const clk=document.getElementById('tc-'+dstr);const bar=document.getElementById('tf-'+dstr);const urg=tmr.left<=60;if(clk){clk.textContent=fmtT(tmr.left);clk.className='tclk'+(urg?' urg':'');}if(bar){bar.style.width=Math.max(0,Math.round(tmr.left/tmr.total*100))+'%';bar.className='tfi'+(urg?' urg':'');}if(tmr.left<=0){clearInterval(tmr.iv);tmr.iv=null;showExp();}}
+function tPause(dstr){tmr.paused=!tmr.paused;const b=document.getElementById('tp-'+dstr);if(b)b.textContent=tmr.paused?'Resume':'Pause';}
+function tDone(dstr){if(tmr.iv)clearInterval(tmr.iv);if(tmr.tid)setS(dstr,tmr.tid,'dn');tmr={on:false,ds:null,tid:null,left:0,total:0,paused:false,iv:null};lsSave();refreshDay(dstr);}
+function stopTmr(){if(tmr.iv)clearInterval(tmr.iv);const dstr=tmr.ds;tmr={on:false,ds:null,tid:null,left:0,total:0,paused:false,iv:null};if(dstr)refreshDay(dstr);}
+
+function showExp(){expState={ds:tmr.ds,tid:tmr.tid};const t=TASKS.find(x=>x.id===tmr.tid);document.getElementById('expt').textContent="Time's up: "+t.name;document.getElementById('exps').textContent="Your "+t.mins+" min is up.";document.getElementById('expopts').innerHTML=SOPTS.map(o=>`<button class="popt${getS(expState.ds,expState.tid)===o.v?' sel':''}" onclick="setExpS('${o.v}',this)"><span class="oe">${o.e}</span><div><div class="ol">${o.l}</div><div class="os">${o.s}</div></div></button>`).join('');document.getElementById('expback').classList.remove('hid');}
+function setExpS(val,el){if(!expState)return;setS(expState.ds,expState.tid,val);document.querySelectorAll('#expopts .popt').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+function closeExp(){document.getElementById('expback').classList.add('hid');const dstr=expState?.ds;stopTmr();expState=null;if(dstr)refreshDay(dstr);}
+
+function showToast(msg,dur=2200){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);}
+function doShare(){const url=window.location.href;if(navigator.share)navigator.share({title:"Eric's Daily Planner",url}).catch(()=>{});else navigator.clipboard.writeText(url).then(()=>showToast('Link copied!')).catch(()=>showToast('Copy the URL from your address bar'));}
+
+let aiOpen=false;
+function toggleAI(){aiOpen=!aiOpen;document.getElementById('aip').classList.toggle('open',aiOpen);if(aiOpen)document.getElementById('aiinp').focus();}
+function addMsg(txt,role,think=false){const c=document.getElementById('aims');const d=document.createElement('div');d.className='aim '+(role==='user'?'u':'b')+(think?' th':'');d.textContent=txt;c.appendChild(d);c.scrollTop=c.scrollHeight;return d;}
+
+async function sendAI(){const inp=document.getElementById('aiinp');const btn=document.getElementById('aisnd');const msg=inp.value.trim();if(!msg)return;inp.value='';btn.disabled=true;addMsg(msg,'user');const thinking=addMsg('Thinking...','bot',true);const sys=`You are Eric Tsirkin's AI planner assistant. Respond ONLY with a valid JSON object, no markdown or extra text. Today: ${TODAY}. Active day: ${aDS}. Tasks: ${JSON.stringify(TASKS)}. Meetings today: ${JSON.stringify(evts(aDS))}. Format: {"reply":"brief confirmation","actions":[...]}. Action types: add_meeting {date,s,e,n,w}, remove_meeting {date,name}, add_task {name,cat,tier,mins}, remove_task {name}, update_task {name,field,value}, update_meeting {date,old_name,field,value}. Interpret natural language dates relative to today. Return ONLY the JSON.`;
+try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,system:sys,messages:[{role:'user',content:msg}]})});const data=await r.json();const raw=data.content?.[0]?.text||'{"reply":"Error","actions":[]}';let parsed;try{parsed=JSON.parse(raw);}catch{const m=raw.match(/\{[\s\S]*\}/);parsed=m?JSON.parse(m[0]):{reply:raw,actions:[]};}thinking.remove();addMsg(parsed.reply,'bot');if(parsed.actions?.length){applyActions(parsed.actions);showToast('Planner updated!');}}catch{thinking.remove();addMsg('Connection issue — check internet and try again.','bot');}btn.disabled=false;}
+
+function applyActions(actions){actions.forEach(a=>{if(a.type==='add_meeting'){if(!CAL[a.date])CAL[a.date]=[];CAL[a.date].push({s:a.s,e:a.e,n:a.n,w:a.w||''});}else if(a.type==='remove_meeting'){if(CAL[a.date])CAL[a.date]=CAL[a.date].filter(m=>!m.n.toLowerCase().includes(a.name.toLowerCase()));}else if(a.type==='add_task'){const id=Math.max(...TASKS.map(t=>t.id),0)+1;TASKS.push({id,name:a.name,cat:a.cat||'Admin',tier:a.tier||'important',mins:parseInt(a.mins)||20});}else if(a.type==='remove_task'){TASKS=TASKS.filter(t=>!t.name.toLowerCase().includes(a.name.toLowerCase()));}else if(a.type==='update_task'){const t=TASKS.find(x=>x.name.toLowerCase().includes(a.name.toLowerCase()));if(t)t[a.field]=a.field==='mins'?(parseInt(a.value)||t.mins):a.value;}else if(a.type==='update_meeting'){if(CAL[a.date]){const m=CAL[a.date].find(x=>x.n.toLowerCase().includes(a.old_name.toLowerCase()));if(m)m[a.field]=a.value;}}});lsSave();rebuildCurrent();}
+
+lsLoad();
+buildMBtns();buildDTabs();buildPage(TODAY);document.getElementById('pg-'+TODAY).classList.add('vis');lastSaved=Date.now();updateSync();setInterval(updateSync,8000);
+</script>
+</body>
+</html>
